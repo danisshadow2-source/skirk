@@ -1,0 +1,75 @@
+# Abyssal Edge: Skirk (NeoForge 1.21.1) — фанатский мод
+
+## Запуск
+Нужны JDK 21 и Gradle 8.x. Откройте папку в IntelliJ IDEA как Gradle-проект
+(или `gradle wrapper`, затем `./gradlew runClient`). Сборка: `./gradlew build` -> build/libs.
+Игрокам нужен GeckoLib 4 для 1.21.1. Меч: вкладка "Бой" в креативе.
+
+## Управление (меч в основной руке)
+| Ввод | Действие |
+|---|---|
+| ЛКМ | Комбо из 5 ударов (по блоку — обычное копание) |
+| Держать ПКМ 0.6 с и отпустить | Самонаводящееся копьё |
+| R нажать | +45 энергии, стойка Seven-Phase Flash на 12 с |
+| R держать | Рывок (до 4 с), сбор разломов, +8 за каждый |
+| V вне стойки, энергия >= 50 | Havoc: Ruin |
+| V в стойке | Havoc: Extinction |
+
+## Архитектура
+- combat/  — вся логика на сервере; клиент шлёт только AbilityPayload (намерение)
+- data/    — attachments: SerpentsSubtlety (сохраняется), SkirkState (временный)
+- network/ — пакеты и регистрация
+- client/cutscene/ — CutsceneManager, кейфреймы, тряска, пост-шейдер
+- client/particle, client/render — аддитивные частицы, рендеры, HUD
+- mixin/   — позиция камеры и прохождение сквозь мобов
+
+## Где настраивать
+Урон: NormalAttackHandler, SkirkSkills. Камера: Cutscenes. Модель/поза меча:
+geo/item и models/item/abyssal_blade.json. Текстуры — простые заглушки.
+
+## Ограничения
+- "Замедление времени" = сильное замедление целей; тикрейт сервера не меняется.
+- На игроков-целей действует только замедление, их камера и управление не трогаются.
+- Пост-шейдер может конфликтовать с шейдерпаками (Iris).
+
+pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.neoforged.net/releases' } } }
+plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0' }
+rootProject.name = 'abyssaledge'
+
+.gradle/
+build/
+run/
+out/
+.idea/
+*.iml
+*.log
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+version = mod_version
+group = 'dev.abyssaledge'
+base { archivesName = 'abyssaledge-neoforge-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+}
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server() }
+    }
+    mods { abyssaledge { sourceSet sourceSets.main } }
+}
+dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}"
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+org.gradle.jvmargs=-Xmx3G
+mod_version=0.1.0
+neo_version=21.1.172
+geckolib_version=4.9.2
