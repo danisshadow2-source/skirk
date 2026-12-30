@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="abyssaledge"
+version="0.1.0"
+displayName="Abyssal Edge: Skirk"
+description="Fan-made mod inspired by Skirk from Genshin Impact."
+
+[[mixins]]
+config="abyssaledge.mixins.json"
+
+[[dependencies.abyssaledge]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.abyssaledge]]
+modId="geckolib"
+type="required"
+versionRange="[4.7,)"
+ordering="NONE"
+side="BOTH"
